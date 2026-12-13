@@ -40,3 +40,29 @@ Este proyecto es una plataforma web diseñada para gestionar convocatorias labor
 ```bash
 git clone https://github.com/tu_usuario/Bolsa-de-trabajo-terciario-urquiza.git
 cd Bolsa-de-trabajo-terciario-urquiza
+```
+2. Crear y activar un entorno virtual (opcional pero recomendado):
+```bash
+python -m venv venv
+# Windows:
+venv\Scripts\activate
+# Linux/Mac:
+source venv/bin/activate
+```
+3. Instalar dependencias:
+```bash
+pip install -r requirements.txt
+```
+## Uso
+1. Configurar la base de datos (editar configuración en app.py o archivo de configuración).
+2. Ejecutar la aplicación:
+```bash
+python app.py
+```
+Abrir el navegador en http://localhost:5000 para acceder a la plataforma.
+## Funcionalidades principales
+- Gestión de usuarios, empresas y postulantes.
+- Administración de carreras y materias.
+- Publicación y administración de convocatorias laborales.
+- Visualización de resultados y reportes.
+- Panel de administración con acceso diferenciado.
