@@ -66,3 +66,12 @@ Abrir el navegador en http://localhost:5000 para acceder a la plataforma.
 - Publicación y administración de convocatorias laborales.
 - Visualización de resultados y reportes.
 - Panel de administración con acceso diferenciado.
+
+## Contribuciones
+Las contribuciones son bienvenidas. Por favor abre un issue o un pull request para sugerir mejoras o correcciones.
+
+## Licencia
+Este proyecto está bajo la licencia MIT. Consulta el archivo LICENSE para más detalles.
+
+## Contacto
+Para dudas o soporte, contacta a kristalkarensanchez@gmail.com 
