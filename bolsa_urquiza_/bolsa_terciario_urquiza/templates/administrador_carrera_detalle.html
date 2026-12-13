@@ -1,0 +1,231 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="dashboard">
+
+    <!-- MENÚ LATERAL -->
+    <aside class="sidebar">
+        <nav>
+            <a href="{{ url_for('inicio_administrador') }}">Inicio</a>
+            <a href="{{ url_for('administrador_usuarios') }}">Usuarios</a>
+            <a href="{{ url_for('administrador_empresas') }}">Empresas</a>
+            <a href="{{ url_for('administrador_postulantes') }}">Postulantes</a>
+            <a href="{{ url_for('administrador_carreras') }}" class="active">Carreras</a>
+            <a href="{{ url_for('administrador_resultados') }}">Resultados</a>
+            <a href="{{ url_for('administrador_reportes') }}">Reportes</a>
+        </nav>
+    </aside>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <section class="dashboard-content">
+
+        <div class="welcome">
+            <h2>{{ carrera.name }}</h2>
+            <p>Plan de estudios y materias por año.</p>
+
+            <a href="{{ url_for('administrador_carreras') }}" class="btn">
+                Volver a Carreras
+            </a>
+        </div>
+
+        <!-- MATERIAS POR AÑO -->
+        {% for año in [1, 2, 3] %}
+
+        <div class="dashboard-box" style="margin-bottom: 20px;">
+
+            <h3>
+                {% if año == 1 %}
+                    Primer año
+                {% elif año == 2 %}
+                    Segundo año
+                {% else %}
+                    Tercer año
+                {% endif %}
+            </h3>
+
+            {% if materias_por_año[año] %}
+
+            <div class="table-wrap">
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Unidad curricular</th>
+                            <th>Régimen</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for materia in materias_por_año[año] %}
+
+                        <tr>
+
+                            <!-- NOMBRE DE LA MATERIA -->
+                            <td>
+                                <span id="nombre_texto_{{ materia.id }}">
+                                    {{ materia.subject_name }}
+                                </span>
+
+                                <input
+                                    type="text"
+                                    id="nombre_input_{{ materia.id }}"
+                                    name="subject_name"
+                                    value="{{ materia.subject_name }}"
+                                    form="editar_materia_{{ materia.id }}"
+                                    required
+                                    style="display: none; width: 95%; padding: 7px;"
+                                >
+                            </td>
+
+                            <!-- RÉGIMEN -->
+                            <td>
+                                <span id="regimen_texto_{{ materia.id }}">
+                                    {% if materia.regimen == 'Cuatr. 1' %}
+                                        Cuatrimestre 1
+                                    {% elif materia.regimen == 'Cuatr. 2' %}
+                                        Cuatrimestre 2
+                                    {% else %}
+                                        Anual
+                                    {% endif %}
+                                </span>
+
+                                <select
+                                    id="regimen_input_{{ materia.id }}"
+                                    name="regimen"
+                                    form="editar_materia_{{ materia.id }}"
+                                    style="display: none; padding: 7px;"
+                                >
+                                    <option value="Anual"
+                                        {% if materia.regimen == 'Anual' %}selected{% endif %}>
+                                        Anual
+                                    </option>
+
+                                    <option value="Cuatr. 1"
+                                        {% if materia.regimen == 'Cuatr. 1' %}selected{% endif %}>
+                                        Cuatrimestre 1
+                                    </option>
+
+                                    <option value="Cuatr. 2"
+                                        {% if materia.regimen == 'Cuatr. 2' %}selected{% endif %}>
+                                        Cuatrimestre 2
+                                    </option>
+                                </select>
+                            </td>
+
+                            <!-- ACCIONES -->
+                            <td>
+
+                                <button
+                                    type="button"
+                                    class="btn"
+                                    onclick="editarMateria(this)"
+                                    data-id="{{ materia.id }}"
+                                    id="editar_btn_{{ materia.id }}"
+                                >
+                                    Editar
+                                </button>
+
+                                <form
+                                    id="editar_materia_{{ materia.id }}"
+                                    method="POST"
+                                    action="{{ url_for(
+                                        'administrador_editar_materia',
+                                        carrera_id=carrera.id,
+                                        materia_id=materia.id
+                                    ) }}"
+                                    style="display: none;"
+                                >
+
+                                    <button type="submit" class="btn">
+                                        Guardar
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        class="btn"
+                                        onclick="cancelarEdicion(this)"
+                                        data-id="{{ materia.id }}"
+                                    >
+                                        Cancelar
+                                    </button>
+
+                                </form>
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+                </table>
+
+            </div>
+
+            {% else %}
+
+                <p>No hay materias cargadas para este año.</p>
+
+            {% endif %}
+
+        </div>
+
+        {% endfor %}
+
+    </section>
+
+</div>
+
+
+<!-- FUNCIONES JAVASCRIPT -->
+<script>
+
+function editarMateria(boton) {
+
+    const id = boton.dataset.id;
+
+    // Ocultar textos
+    document.getElementById('nombre_texto_' + id).style.display = 'none';
+    document.getElementById('regimen_texto_' + id).style.display = 'none';
+
+    // Mostrar campos editables
+    document.getElementById('nombre_input_' + id).style.display = 'inline-block';
+    document.getElementById('regimen_input_' + id).style.display = 'inline-block';
+
+    // Ocultar botón Editar
+    boton.style.display = 'none';
+
+    // Mostrar botones Guardar y Cancelar
+    document.getElementById('editar_materia_' + id).style.display = 'inline-block';
+}
+
+
+function cancelarEdicion(boton) {
+
+    const id = boton.dataset.id;
+
+    // Restaurar nombre original
+    document.getElementById('nombre_input_' + id).value =
+        document.getElementById('nombre_texto_' + id).textContent.trim();
+
+    // Ocultar campos editables
+    document.getElementById('nombre_input_' + id).style.display = 'none';
+    document.getElementById('regimen_input_' + id).style.display = 'none';
+
+    // Mostrar textos originales
+    document.getElementById('nombre_texto_' + id).style.display = 'inline';
+    document.getElementById('regimen_texto_' + id).style.display = 'inline';
+
+    // Ocultar formulario
+    document.getElementById('editar_materia_' + id).style.display = 'none';
+
+    // Volver a mostrar botón Editar
+    document.getElementById('editar_btn_' + id).style.display = 'inline-block';
+}
+
+</script>
+
+{% endblock %}

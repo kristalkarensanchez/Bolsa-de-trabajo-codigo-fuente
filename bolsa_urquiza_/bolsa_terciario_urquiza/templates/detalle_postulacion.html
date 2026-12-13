@@ -1,0 +1,142 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="dashboard">
+
+    <aside class="sidebar">
+        <nav>
+            <a href="{{ url_for('inicio_postulante') }}">Inicio</a>
+            <a href="{{ url_for('postulaciones') }}" class="active">Postulaciones</a>
+            <a href="{{ url_for('mi_cv') }}">Mi CV</a>
+        </nav>
+    </aside>
+
+    <section class="dashboard-content">
+
+        <a href="{{ url_for('postulaciones') }}">← Volver a postulaciones</a>
+
+        <div class="welcome">
+            <h2>{{ call['title'] }}</h2>
+            <p>
+                {{ call['company_name'] }} · {{ call['display_location'] }}
+            </p>
+        </div>
+
+        <div class="dashboard-box call-detail">
+
+            <h3>Información de la convocatoria</h3>
+
+            <p><strong>Tipo:</strong>
+                {% if call['call_type'] == 'Docente' %}
+                    Búsqueda docente
+                {% else %}
+                    Búsqueda laboral
+                {% endif %}
+            </p>
+
+            <p><strong>Ubicación:</strong> {{ call['display_location'] }}</p>
+
+            <p><strong>Carreras relacionadas:</strong>
+                {{ call['career'] or 'No especificadas' }}
+            </p>
+
+            <p><strong>Fecha de inicio:</strong>
+                {{ call['start_date'] or 'No especificada' }}
+            </p>
+
+            <p><strong>Fecha de cierre:</strong>
+                {{ call['expires_at'] or 'Sin fecha indicada' }}
+            </p>
+
+            <hr>
+
+            <h3>Aviso completo</h3>
+
+            <div class="full-notice">
+                {{ call['description'] or 'La empresa no agregó información.' }}
+            </div>
+
+            {% if call['requirements'] %}
+                <h3>Información adicional</h3>
+                <div class="full-notice">{{ call['requirements'] }}</div>
+            {% endif %}
+
+        </div>
+
+        <div class="dashboard-box apply-box">
+
+            <h3>Postulación</h3>
+
+            {% if already_applied %}
+
+                <p>Ya te postulaste a esta convocatoria.</p>
+                <span class="status">Postulación registrada</span>
+
+            {% elif cv and cv['cv_path'] %}
+
+                <p>
+                    Vas a postularte utilizando el CV que tenés cargado
+                    en Mi CV:
+                </p>
+
+                <p>
+                    <strong>Archivo:</strong> {{ cv['cv_filename'] }}
+                </p>
+
+                <p>
+                    <strong>Última actualización:</strong>
+                    {{ cv['cv_uploaded_at'] or 'No informada' }}
+                </p>
+
+                <form method="POST">
+                    <button type="submit" class="btn">
+                        Postularse
+                    </button>
+                </form>
+
+            {% else %}
+
+                <p>
+                    Para postularte primero necesitás cargar tu currículum.
+                </p>
+
+                <a href="{{ url_for('mi_cv') }}" class="btn">
+                    Ir a Mi CV
+                </a>
+
+            {% endif %}
+
+        </div>
+
+    </section>
+</div>
+
+<style>
+.call-detail,
+.apply-box {
+    margin-top: 18px;
+    padding: 20px;
+}
+
+.call-detail h3,
+.apply-box h3 {
+    margin-top: 0;
+}
+
+.full-notice {
+    white-space: pre-line;
+    line-height: 1.7;
+    margin: 12px 0 20px;
+}
+
+.apply-box form {
+    margin-top: 15px;
+}
+
+.apply-box button {
+    border: none;
+    cursor: pointer;
+}
+</style>
+
+{% endblock %}

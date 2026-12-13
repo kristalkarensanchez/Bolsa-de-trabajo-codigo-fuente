@@ -1,0 +1,148 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="dashboard">
+
+    <aside class="sidebar">
+        <nav>
+            <a href="{{ url_for('inicio_administrador') }}">Inicio</a>
+            <a href="{{ url_for('administrador_usuarios') }}">Usuarios</a>
+            <a href="{{ url_for('administrador_empresas') }}" class="active">Empresas</a>
+            <a href="{{ url_for('administrador_postulantes') }}">Postulantes</a>
+            <a href="{{ url_for('administrador_carreras') }}">Carreras</a>
+            <a href="{{ url_for('administrador_resultados') }}">Resultados</a>
+            <a href="{{ url_for('administrador_reportes') }}">Reportes</a>
+        </nav>
+    </aside>
+
+    <section class="dashboard-content">
+
+        <div class="welcome">
+            <h2>Administración de empresas</h2>
+            <p>Gestión de empresas dadas de baja.</p>
+        </div>
+
+        <div class="dashboard-box">
+
+            <h3>Empresas dadas de baja</h3>
+
+            <div class="filters">
+                <input
+                    type="text"
+                    id="buscarEmpresa"
+                    placeholder="Buscar por nombre o correo..."
+                    oninput="filtrarEmpresas()"
+                >
+            </div>
+
+            <div class="table-wrap">
+
+                <table id="tablaEmpresas">
+
+                    <thead>
+                        <tr>
+                            <th>Empresa</th>
+                            <th>Responsable</th>
+                            <th>Correo electrónico</th>
+                            <th>Motivo de la baja</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for empresa in empresas %}
+
+                        <tr>
+
+                            <td>{{ empresa.company_name }}</td>
+
+                            <td>
+                                {{ empresa.contact_name or '' }}
+                                {{ empresa.contact_surname or '' }}
+                            </td>
+
+                            <td>{{ empresa.email or 'Sin correo registrado' }}</td>
+
+                            <td>{{ empresa.suspension_reason or 'Sin motivo registrado' }}</td>
+
+                            <td>
+                                <form
+                                    method="POST"
+                                    action="{{ url_for('reactivar_empresa', company_id=empresa.id) }}"
+                                    onsubmit="return confirm('¿Querés dar de alta nuevamente a esta empresa?');"
+                                >
+                                    <button type="submit">
+                                        Dar de alta
+                                    </button>
+                                </form>
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="5">
+                                No hay empresas dadas de baja.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <p id="sinEmpresas" class="empty-message" style="display:none;">
+                No se encontraron empresas.
+            </p>
+
+        </div>
+
+    </section>
+
+</div>
+
+<script>
+
+function filtrarEmpresas() {
+
+    const busqueda = document
+        .getElementById('buscarEmpresa')
+        .value.toLowerCase().trim();
+
+    const filas = document.querySelectorAll('#tablaEmpresas tbody tr');
+
+    let visibles = 0;
+
+    filas.forEach(fila => {
+
+        if (fila.cells.length < 5) {
+            return;
+        }
+
+        const nombre = fila.cells[0].textContent.toLowerCase();
+        const correo = fila.cells[2].textContent.toLowerCase();
+
+        const mostrar =
+            nombre.includes(busqueda) ||
+            correo.includes(busqueda);
+
+        fila.style.display = mostrar ? '' : 'none';
+
+        if (mostrar) {
+            visibles++;
+        }
+
+    });
+
+    document.getElementById('sinEmpresas').style.display =
+        visibles === 0 ? 'block' : 'none';
+}
+
+</script>
+
+{% endblock %}

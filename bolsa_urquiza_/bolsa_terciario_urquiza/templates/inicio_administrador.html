@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="dashboard">
+
+    <aside class="sidebar">
+        <nav>
+            <a href="{{ url_for('inicio_administrador') }}" class="active">Inicio</a>
+            <a href="{{ url_for('administrador_usuarios') }}">Usuarios</a>
+            <a href="{{ url_for('administrador_empresas') }}">Empresas</a>
+            <a href="{{ url_for('administrador_postulantes') }}">Postulantes</a>
+            <a href="{{ url_for('administrador_carreras') }}">Carreras</a>
+            <a href="{{ url_for('administrador_resultados') }}">Resultados</a>
+            <a href="{{ url_for('administrador_reportes') }}">Reportes</a>
+        </nav>
+    </aside>
+
+    <section class="dashboard-content">
+
+        <div class="welcome">
+            <h2>Panel de administración</h2>
+            <p>Datos registrados en el sistema</p>
+        </div>
+
+        <div class="summary-cards">
+
+            <div class="summary-card">
+                <h3>{{ total_convocatorias }}</h3>
+                <p>Convocatorias vigentes</p>
+            </div>
+
+            <div class="summary-card">
+                <h3>{{ total_postulaciones }}</h3>
+                <p>Postulaciones</p>
+            </div>
+
+            <div class="summary-card">
+                <h3>{{ total_entrevistas }}</h3>
+                <p>Entrevistas</p>
+            </div>
+
+            <div class="summary-card">
+                <h3>{{ total_empresas }}</h3>
+                <p>Empresas</p>
+            </div>
+
+        </div>
+
+        <div class="dashboard-sections">
+
+            <div class="dashboard-box">
+
+                <h3>Accesos rápidos</h3>
+
+                <div class="quick-access">
+
+                    <a href="{{ url_for('administrador_usuarios') }}" class="btn">
+                        Gestionar usuarios
+                    </a>
+
+                    <a href="{{ url_for('administrador_empresas') }}" class="btn">
+                        Dar de alta empresa
+                    </a>
+
+                    <a href="{{ url_for('administrador_carreras') }}" class="btn">
+                        Carreras
+                    </a>
+
+                    <a href="{{ url_for('administrador_reportes') }}" class="btn">
+                        Generar reporte
+                    </a>
+
+                </div>
+
+            </div>
+
+            <div class="dashboard-box">
+
+                <h3>Últimos resultados</h3>
+
+                {% for resultado in ultimos_resultados %}
+
+                    <div class="application-item">
+
+                        <div>
+                            <strong>{{ resultado.full_name }}</strong>
+                            <p>{{ resultado.convocatoria }}</p>
+                        </div>
+
+                        {% if resultado.resultado == 'Aprobado' %}
+                            <span class="status">Seleccionado</span>
+                        {% else %}
+                            <span class="status">No seleccionado</span>
+                        {% endif %}
+
+                    </div>
+
+                {% else %}
+
+                    <p class="empty-message">
+                        Todavía no hay resultados registrados.
+                    </p>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}

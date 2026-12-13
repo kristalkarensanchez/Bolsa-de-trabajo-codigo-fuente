@@ -1,0 +1,155 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="dashboard">
+
+    <aside class="sidebar">
+        <nav>
+            <a href="{{ url_for('inicio_empresa') }}">Inicio</a>
+            <a href="{{ url_for('mis_convocatorias') }}">Mis convocatorias</a>
+            <a href="{{ url_for('entrevistas_empresa') }}">Entrevistas</a>
+        </nav>
+    </aside>
+
+    <section class="dashboard-content">
+
+        <div class="welcome">
+            <h2>Postulantes de la convocatoria</h2>
+
+            <p>Convocatoria: {{ convocatoria['title'] }}</p>
+
+            <p>
+                Ubicación: {{ convocatoria['location'] or 'No indicada' }}
+            </p>
+
+            <a href="{{ url_for('mis_convocatorias') }}">
+                ← Volver a mis convocatorias
+            </a>
+        </div>
+
+        <div class="dashboard-box">
+
+            <h3>Personas que se postularon</h3>
+
+            <p>
+                Total de postulantes: {{ postulantes|length }}
+            </p>
+
+            <div class="table-wrap">
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Nombre</th>
+                            <th>Tipo</th>
+                            <th>Carrera</th>
+                            <th>Correo electrónico</th>
+                            <th>Fecha de postulación</th>
+                            <th>Currículum</th>
+                            <th>Estado de convocatoria</th>
+                            <th>Decisión</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for persona in postulantes %}
+
+                        <tr>
+
+                            <td>{{ persona['full_name'] }}</td>
+
+                            <td>{{ persona['kind'] or '—' }}</td>
+
+                            <td>{{ persona['career'] or '—' }}</td>
+
+                            <td>{{ persona['email'] or '—' }}</td>
+
+                            <td>
+                                {{ persona['application_date'] or '—' }}
+                            </td>
+
+                            <td>
+                                {% if persona['cv_filename_snapshot'] %}
+                                    <a
+                                        href="{{ url_for(
+                                            'descargar_cv_empresa',
+                                            user_id=persona['id'],
+                                            call_id=convocatoria['id']
+                                        ) }}"
+                                        target="_blank">
+                                        Ver CV
+                                    </a>
+                                {% else %}
+                                    <span>Sin CV disponible</span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if persona['call_display_status'] == 'Finalizada' %}
+                                    <strong>Finalizada</strong>
+
+                                {% elif persona['call_display_status'] == 'Vencida' %}
+                                    <strong>Vencida</strong>
+
+                                {% else %}
+                                    <strong>Vigente</strong>
+                                {% endif %}
+                            </td>
+
+                            <td>
+
+                                {% if persona['application_status'] == 'Postulado' %}
+
+                                    <a href="{{ url_for(
+                                        'programar_entrevista',
+                                        call_id=convocatoria['id'],
+                                        user_id=persona['id']
+                                    ) }}">
+                                        Programar entrevista
+                                    </a>
+
+                                {% elif persona['application_status'] == 'Entrevista programada' %}
+
+                                    <strong>Entrevista Programada</strong>
+
+                                {% elif persona['application_status'] == 'Aprobado' %}
+
+                                    <strong>Seleccionado</strong>
+
+                                {% elif persona['application_status'] == 'No aprobado' %}
+
+                                    <strong>No seleccionado</strong>
+
+                                {% else %}
+
+                                    {{ persona['application_status'] or '—' }}
+
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="8">
+                                Todavía no hay personas postuladas a esta convocatoria.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+            </div>
+
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}

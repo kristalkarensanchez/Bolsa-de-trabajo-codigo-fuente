@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="dashboard">
+
+    <aside class="sidebar">
+        <nav>
+            <a href="{{ url_for('inicio_empresa') }}">Inicio</a>
+            <a href="{{ url_for('mis_convocatorias') }}">Mis convocatorias</a>
+            <a href="{{ url_for('entrevistas_empresa') }}">Entrevistas</a>
+        </nav>
+    </aside>
+
+    <section class="dashboard-content">
+
+        <div class="welcome">
+            <h2>Programar entrevista</h2>
+            <p>Convocatoria: {{ postulante['call_title'] }}</p>
+            <p>Postulante: {{ postulante['full_name'] }}</p>
+            <p>Correo: {{ postulante['email'] }}</p>
+        </div>
+
+        <div class="dashboard-box">
+
+            <h3>Currículum seleccionado</h3>
+
+            {% if postulante['cv_filename_snapshot'] %}
+                <p>{{ postulante['cv_filename_snapshot'] }}</p>
+            {% else %}
+                <p>No hay una copia del CV registrada para esta postulación.</p>
+            {% endif %}
+
+            <hr>
+
+            <h3>Datos de la entrevista</h3>
+
+            <form method="POST">
+
+                <div class="form-field">
+                    <label for="fecha">Fecha *</label>
+                    <input
+                        type="date"
+                        id="fecha"
+                        name="fecha"
+                        required
+                    >
+                </div>
+
+                <div class="form-field">
+                    <label for="hora">Horario *</label>
+                    <input
+                        type="time"
+                        id="hora"
+                        name="hora"
+                        required
+                    >
+                </div>
+
+                <div class="form-field">
+                    <label for="modality">Modalidad *</label>
+                    <select id="modality" name="modality" required>
+                        <option value="">Seleccionar modalidad</option>
+                        <option value="Presencial">Presencial</option>
+                        <option value="Virtual">Virtual</option>
+                    </select>
+                </div>
+
+                <div class="form-field">
+                    <label for="details">Información adicional</label>
+                    <textarea
+                        id="details"
+                        name="details"
+                        rows="6"
+                        placeholder="Si la entrevista es presencial, indicá la dirección. Si es virtual, pegá aquí el enlace de la reunión. También podés agregar otras indicaciones para el postulante."
+                    ></textarea>
+                </div>
+
+                <button type="submit">
+                    Programar entrevista
+                </button>
+
+                <a href="{{ url_for('postulantes_convocatoria', call_id=request.view_args['call_id']) }}">
+                    Cancelar
+                </a>
+
+            </form>
+
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}

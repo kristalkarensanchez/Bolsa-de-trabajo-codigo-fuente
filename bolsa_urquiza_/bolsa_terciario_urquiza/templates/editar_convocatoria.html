@@ -1,0 +1,239 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="dashboard">
+
+    <aside class="sidebar">
+        <nav>
+            <a href="{{ url_for('inicio_empresa') }}">Inicio</a>
+            <a href="{{ url_for('mis_convocatorias') }}" class="active">Mis convocatorias</a>
+            <a href="{{ url_for('entrevistas_empresa') }}">Entrevistas</a>
+        </nav>
+    </aside>
+
+    <section class="dashboard-content">
+
+        <div class="welcome">
+            <h2>Editar convocatoria</h2>
+            <p>Modificá los datos de tu búsqueda laboral o docente.</p>
+        </div>
+
+        <form method="POST" class="auth-form call-form">
+
+            <div class="form-field">
+                <label for="call_type">Tipo de convocatoria *</label>
+                <select id="call_type" name="call_type" required>
+                    <option value="Laboral"
+                        {% if convocatoria['call_type'] == 'Laboral' %}selected{% endif %}>
+                        Búsqueda laboral
+                    </option>
+                    <option value="Docente"
+                        {% if convocatoria['call_type'] == 'Docente' %}selected{% endif %}>
+                        Búsqueda docente
+                    </option>
+                </select>
+            </div>
+
+            <div class="form-field">
+                <label for="title">Título de la búsqueda *</label>
+                <input
+                    type="text"
+                    id="title"
+                    name="title"
+                    value="{{ convocatoria['title'] or '' }}"
+                    required
+                >
+            </div>
+
+            <div class="form-field">
+                <label>Carreras relacionadas *</label>
+
+                <div class="career-options">
+                    {% for carrera in carreras %}
+                        <label class="career-option">
+                            <input
+                                type="checkbox"
+                                name="careers"
+                                value="{{ carrera }}"
+                                {% if carrera in carreras_actuales %}checked{% endif %}
+                            >
+                            <span>{{ carrera }}</span>
+                        </label>
+                    {% endfor %}
+                </div>
+
+                <small>Podés seleccionar una o más carreras.</small>
+            </div>
+
+            <div class="form-field">
+                <label for="location">Ubicación *</label>
+                <input
+                    type="text"
+                    id="location"
+                    name="location"
+                    value="{{ convocatoria['location'] or '' }}"
+                    placeholder="Ej.: Rosario, Santa Fe"
+                    required
+                >
+            </div>
+
+            <div class="form-field">
+                <label for="modality">5. Modalidad de trabajo *</label>
+                <select id="modality" name="modality" required>
+                    <option value="">Seleccionar modalidad</option>
+                    <option value="Presencial"
+                        {% if convocatoria['modality'] == 'Presencial' %}selected{% endif %}>
+                        Presencial
+                    </option>
+                    <option value="Remota"
+                        {% if convocatoria['modality'] == 'Remota' %}selected{% endif %}>
+                        Remota
+                    </option>
+                    <option value="Híbrida"
+                        {% if convocatoria['modality'] == 'Híbrida' %}selected{% endif %}>
+                        Híbrida
+                    </option>
+                </select>
+            </div>
+
+            <div class="form-field">
+                <label for="full_notice">Aviso completo *</label>
+
+                <p class="notice-help">
+                    Podés modificar o reemplazar el aviso. Incluí el nombre
+                    del puesto, tareas, responsabilidades, requisitos,
+                    tipo de contrato, jornada, modalidad, descripción
+                    de la oferta y qué ofrece la empresa.
+                </p>
+
+                <textarea
+                    id="full_notice"
+                    name="full_notice"
+                    rows="18"
+                    required
+                >{{ convocatoria['description'] or '' }}</textarea>
+            </div>
+
+            <div class="form-field">
+                <label for="start_date">Fecha de inicio</label>
+                <input
+                    type="date"
+                    id="start_date"
+                    name="start_date"
+                    value="{{ convocatoria['start_date'] or '' }}"
+                >
+            </div>
+
+            <div class="form-field">
+                <label for="expires_at">Fecha de cierre</label>
+                <input
+                    type="date"
+                    id="expires_at"
+                    name="expires_at"
+                    value="{{ convocatoria['expires_at'] or '' }}"
+                >
+            </div>
+
+            <div class="form-actions">
+                <button type="submit">Guardar cambios</button>
+                <a href="{{ url_for('mis_convocatorias') }}">Cancelar</a>
+            </div>
+
+        </form>
+
+    </section>
+</div>
+
+<style>
+.call-form {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+    width: 100%;
+    max-width: 800px;
+}
+
+.call-form .form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    width: 100%;
+}
+
+.call-form .form-field > label {
+    font-weight: 600;
+}
+
+.call-form input:not([type="checkbox"]),
+.call-form select,
+.call-form textarea {
+    display: block;
+    width: 100%;
+    min-height: 44px;
+    padding: 11px 12px;
+    box-sizing: border-box;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    font-size: 15px;
+}
+
+.call-form textarea {
+    min-height: 320px;
+    resize: vertical;
+    line-height: 1.6;
+}
+
+.call-form .notice-help {
+    color: #666;
+    font-size: 14px;
+    line-height: 1.5;
+    margin: 0;
+}
+
+.call-form .career-options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 8px 0;
+}
+
+.call-form .career-option {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-weight: normal;
+}
+
+.call-form .career-option input {
+    width: 17px;
+    height: 17px;
+}
+
+.call-form .form-actions {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin-top: 8px;
+}
+
+.call-form .form-actions button {
+    min-height: 46px;
+    padding: 10px 24px;
+    border: none;
+    border-radius: 5px;
+    background: #303030;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+@media (max-width: 600px) {
+    .call-form .form-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+}
+</style>
+
+{% endblock %}

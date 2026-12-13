@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bolsa de Trabajo Terciario Urquiza</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+ <script>
+    function suggestPassword(inputId) {
+        const input = document.getElementById(inputId);
+        const upper = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+        const lower = 'abcdefghijkmnopqrstuvwxyz';
+        const numbers = '23456789';
+        const all = upper + lower + numbers;
+
+        const random = array => {
+            const values = new Uint32Array(1);
+            crypto.getRandomValues(values);
+            return array[values[0] % array.length];
+        };
+
+        let password = [random(upper), random(lower), random(numbers)];
+
+        while (password.length < 10) password.push(random(all));
+
+        for (let i = password.length - 1; i > 0; i--) {
+            const j = crypto.getRandomValues(new Uint32Array(1))[0] % (i + 1);
+            [password[i], password[j]] = [password[j], password[i]];
+        }
+
+        input.value = password.join('');
+        input.type = 'text';
+    }
+
+    function togglePassword(inputId) {
+        const input = document.getElementById(inputId);
+        input.type = input.type === 'password' ? 'text' : 'password';
+    }
+    </script>
+<body>
+<header class="site-header">
+  <div class="brand">Bolsa de Trabajo · Terciario Urquiza</div>
+  {% if session.get('role') %}
+  <div class="account">
+    <strong>{{ session.get('name') }}</strong>
+    <span>· {{ 'Postulante' if session.get('role') == 'applicant' else ('Empresa' if session.get('role') == 'company' else 'Administrador') }}</span>
+    <a href="{{ url_for('salir') }}">Cerrar sesión</a>
+  </div>
+  {% else %}
+  <div class="brand-sub">Escuela Superior de Comercio N.º 49 "Cap. Gral. J. J. de Urquiza"</div>
+  {% endif %}
+</header>
+{% with messages = get_flashed_messages() %}
+{% if messages %}<div class="messages">{% for m in messages %}<p>{{ m }}</p>{% endfor %}</div>{% endif %}
+{% endwith %}
+<main>{% block content %}{% endblock %}</main>
+<footer>Terciario Urquiza</footer>
+</body>
+</html>

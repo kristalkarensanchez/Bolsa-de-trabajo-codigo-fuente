@@ -1,0 +1,147 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="dashboard">
+
+    <aside class="sidebar">
+        <nav>
+            <a href="{{ url_for('inicio_administrador') }}">Inicio</a>
+            <a href="{{ url_for('administrador_usuarios') }}">Usuarios</a>
+            <a href="{{ url_for('administrador_empresas') }}">Empresas</a>
+            <a href="{{ url_for('administrador_postulantes') }}">Postulantes</a>
+            <a href="{{ url_for('administrador_carreras') }}">Carreras</a>
+            <a href="{{ url_for('administrador_resultados') }}" class="active">Resultados</a>
+            <a href="{{ url_for('administrador_reportes') }}">Reportes</a>
+        </nav>
+    </aside>
+
+    <section class="dashboard-content">
+
+        <div class="welcome">
+            <h2>Resultados de postulaciones</h2>
+            <p>Consulta de postulaciones, entrevistas y resultados.</p>
+        </div>
+
+        <div class="dashboard-box">
+
+            <div class="filters">
+                <input
+                    type="text"
+                    id="buscarResultado"
+                    placeholder="Buscar postulante, convocatoria o empresa..."
+                    onkeyup="filtrarResultados()"
+                >
+
+                <select id="filtroResultado" onchange="filtrarResultados()">
+                    <option value="">Todos los resultados</option>
+                    <option value="En espera">En espera</option>
+                    <option value="Seleccionado">Seleccionado</option>
+                    <option value="No seleccionado">No seleccionado</option>
+                </select>
+            </div>
+
+            <div class="table-wrap">
+
+                <table id="tablaResultados">
+
+                    <thead>
+                        <tr>
+                            <th>Nombre y apellido</th>
+                            <th>Convocatoria</th>
+                            <th>Empresa</th>
+                            <th>Fecha de entrevista</th>
+                            <th>Estado de convocatoria</th>
+                            <th>Estado de entrevista</th>
+                            <th>Resultado</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for resultado in resultados %}
+
+                        <tr>
+                            <td>{{ resultado.postulante }}</td>
+                            <td>{{ resultado.convocatoria }}</td>
+                            <td>{{ resultado.empresa }}</td>
+                            <td>{{ resultado.fecha_entrevista }}</td>
+                            <td>{{ resultado.estado_convocatoria }}</td>
+                            <td>{{ resultado.estado_entrevista }}</td>
+                            <td>
+                                {% if resultado.resultado == 'Seleccionado' %}
+                                    <span class="status">Seleccionado</span>
+                                {% elif resultado.resultado == 'No seleccionado' %}
+                                    <span class="status">No seleccionado</span>
+                                {% else %}
+                                    <span class="status">En espera</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="7">
+                                No hay postulaciones registradas.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+                <p id="sinResultados" style="display:none;">
+                    No se encontraron resultados para la búsqueda.
+                </p>
+
+            </div>
+
+        </div>
+
+    </section>
+
+</div>
+
+<script>
+function filtrarResultados() {
+
+    const busqueda = document.getElementById('buscarResultado')
+        .value.toLowerCase();
+
+    const filtro = document.getElementById('filtroResultado')
+        .value.toLowerCase();
+
+    const filas = document.querySelectorAll(
+        '#tablaResultados tbody tr'
+    );
+
+    let visibles = 0;
+
+    filas.forEach(function(fila) {
+
+        const texto = fila.textContent.toLowerCase();
+        const resultado = fila.cells.length >= 7
+            ? fila.cells[6].textContent.trim().toLowerCase()
+            : '';
+
+        const coincideTexto = texto.includes(busqueda);
+        const coincideResultado = !filtro || resultado === filtro;
+
+        if (coincideTexto && coincideResultado && fila.cells.length >= 7) {
+            fila.style.display = '';
+            visibles++;
+        } else {
+            fila.style.display = 'none';
+        }
+
+    });
+
+    document.getElementById('sinResultados').style.display =
+        visibles === 0 ? 'block' : 'none';
+}
+</script>
+
+{% endblock %}

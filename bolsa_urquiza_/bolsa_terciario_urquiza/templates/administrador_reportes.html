@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="dashboard">
+
+    <aside class="sidebar">
+        <nav>
+            <a href="{{ url_for('inicio_administrador') }}">Inicio</a>
+            <a href="{{ url_for('administrador_usuarios') }}">Usuarios</a>
+            <a href="{{ url_for('administrador_empresas') }}">Empresas</a>
+            <a href="{{ url_for('administrador_postulantes') }}">Postulantes</a>
+            <a href="{{ url_for('administrador_carreras') }}">Carreras</a>
+            <a href="{{ url_for('administrador_resultados') }}">Resultados</a>
+            <a href="{{ url_for('administrador_reportes') }}" class="active">Reportes</a>
+        </nav>
+    </aside>
+
+    <section class="dashboard-content">
+
+        <div class="welcome">
+            <h2>Reportes</h2>
+            <p>Estadísticas de convocatorias, entrevistas y procesos de selección.</p>
+        </div>
+
+        <!-- FILTRO POR PERÍODO -->
+        <div class="dashboard-box" style="margin-bottom:20px;">
+
+            <h3>Consultar reportes por período</h3>
+
+            <form method="GET"
+                  action="{{ url_for('administrador_reportes') }}"
+                  style="display:flex; gap:15px; align-items:end; flex-wrap:wrap;">
+
+                <div>
+                    <label for="desde">Desde</label>
+                    <input type="date" id="desde" name="desde"
+                           value="{{ fecha_desde }}" required>
+                </div>
+
+                <div>
+                    <label for="hasta">Hasta</label>
+                    <input type="date" id="hasta" name="hasta"
+                           value="{{ fecha_hasta }}" required>
+                </div>
+
+                <button type="submit" class="btn">
+                    Consultar
+                </button>
+
+            </form>
+
+        </div>
+
+        <!-- INDICADORES -->
+        <div class="summary-cards">
+
+            <div class="summary-card">
+                <h3>{{ convocatorias }}</h3>
+                <p>Convocatorias creadas</p>
+            </div>
+
+            <div class="summary-card">
+                <h3>{{ entrevistas }}</h3>
+                <p>Entrevistas programadas</p>
+            </div>
+
+            <div class="summary-card">
+                <h3>{{ evaluados }}</h3>
+                <p>Candidatos evaluados</p>
+            </div>
+
+            <a href="{{ url_for('administrador_reporte_seleccion',
+                                desde=fecha_desde, hasta=fecha_hasta) }}"
+               class="report-card-link">
+                <div class="summary-card">
+                    <h3>{{ porcentaje_seleccionados }}%</h3>
+                    <p>Efectividad de selección</p>
+                    <small>Ver resultados</small>
+                </div>
+            </a>
+
+            <a href="{{ url_for('administrador_reporte_postulantes',
+                                desde=fecha_desde, hasta=fecha_hasta) }}"
+               class="report-card-link">
+                <div class="summary-card">
+                    <h3>{{ postulantes }}</h3>
+                    <p>Postulantes registrados</p>
+                    <small>Ver alumnos y docentes</small>
+                </div>
+            </a>
+
+            <div class="summary-card">
+                <h3>{{ empresas }}</h3>
+                <p>Empresas registradas</p>
+            </div>
+
+            <div class="summary-card">
+                <h3>{{ empresas_alta }}</h3>
+                <p>Empresas dadas de alta</p>
+            </div>
+
+            <div class="summary-card">
+                <h3>{{ empresas_baja }}</h3>
+                <p>Empresas dadas de baja</p>
+            </div>
+
+        </div>
+
+    </section>
+</div>
+
+{% endblock %}

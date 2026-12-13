@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="dashboard">
+    <aside class="sidebar"><nav>
+        <a href="{{ url_for('inicio_postulante') }}">Inicio</a>
+        <a href="{{ url_for('postulaciones') }}">Postulaciones</a>
+        <a href="{{ url_for('mi_cv') }}" class="active">Mi CV</a>
+    </nav></aside>
+    <section class="dashboard-content">
+        <div class="welcome"><h2>Mi CV</h2><p>Desde aquí podés cargar, consultar, reemplazar o eliminar tu currículum.</p></div>
+
+        {% if cv and cv['cv_path'] %}
+        <div class="current-cv">
+            <div>📄 <strong>{{ cv['cv_filename'] }}</strong> · {{ size_text or '' }} · Cargado el {{ cv['cv_uploaded_at'] or 'fecha no disponible' }}</div>
+            <a class="btn secondary" target="_blank" href="{{ url_for('ver_cv', user_id=session['user_id']) }}">Ver CV</a>
+        </div>
+        <form method="post" action="{{ url_for('eliminar_cv') }}" onsubmit="return confirm('¿Estás seguro de que querés eliminar definitivamente tu CV?');">
+            <button type="submit" class="btn-delete">Eliminar CV</button>
+        </form>
+        {% else %}
+        <p class="empty-message">Todavía no tenés un CV cargado.</p>
+        {% endif %}
+
+        <hr>
+        <h3>Cargar o reemplazar CV</h3>
+        <form class="upload-box" method="post" enctype="multipart/form-data">
+            <label for="cv">Seleccioná tu CV en formato PDF (máximo 5 MB):</label>
+            <input type="file" id="cv" name="cv" accept=".pdf,application/pdf" required>
+            {% if cv and cv['cv_path'] %}
+            <label class="replace-confirm"><input type="checkbox" name="confirm_replace" value="yes" required> Confirmo que quiero reemplazar mi CV actual.</label>
+            {% endif %}
+            <button type="submit">Guardar CV</button>
+        </form>
+    </section>
+</div>
+{% endblock %}

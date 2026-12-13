@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="dashboard">
+
+    <aside class="sidebar">
+        <nav>
+            <a href="{{ url_for('inicio_administrador') }}">Inicio</a>
+            <a href="{{ url_for('administrador_usuarios') }}">Usuarios</a>
+            <a href="{{ url_for('administrador_empresas') }}">Empresas</a>
+            <a href="{{ url_for('administrador_postulantes') }}">Postulantes</a>
+            <a href="{{ url_for('administrador_carreras') }}">Carreras</a>
+            <a href="{{ url_for('administrador_resultados') }}">Resultados</a>
+            <a href="{{ url_for('administrador_reportes') }}" class="active">Reportes</a>
+        </nav>
+    </aside>
+
+    <section class="dashboard-content">
+
+        <div class="welcome">
+            <h2>Efectividad de selección</h2>
+            <p>Detalle de candidatos evaluados durante el período.</p>
+            <p>Período: {{ desde }} al {{ hasta }}</p>
+
+            <a href="{{ url_for('administrador_reportes',
+                                desde=desde, hasta=hasta) }}"
+               class="btn">
+                Volver a Reportes
+            </a>
+        </div>
+
+        <div class="dashboard-box">
+
+            <h3>Resultados de selección</h3>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Postulante</th>
+                            <th>Convocatoria</th>
+                            <th>Empresa</th>
+                            <th>Fecha del resultado</th>
+                            <th>Resultado</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for resultado in resultados %}
+                        <tr>
+                            <td>{{ resultado.postulante }}</td>
+                            <td>{{ resultado.convocatoria }}</td>
+                            <td>{{ resultado.empresa }}</td>
+                            <td>{{ resultado.fecha_resultado }}</td>
+
+                            <td>
+                                {% if resultado.resultado == 'Aprobado' %}
+                                    Seleccionado
+                                {% else %}
+                                    No seleccionado
+                                {% endif %}
+                            </td>
+                        </tr>
+
+                        {% else %}
+                        <tr>
+                            <td colspan="5">
+                                No hay resultados definitivos en este período.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+
+    </section>
+</div>
+
+{% endblock %}

@@ -1,0 +1,236 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="dashboard">
+
+    <aside class="sidebar">
+        <nav>
+            <a href="{{ url_for('inicio_administrador') }}">Inicio</a>
+            <a href="{{ url_for('administrador_usuarios') }}" class="active">Usuarios</a>
+            <a href="{{ url_for('administrador_empresas') }}">Empresas</a>
+            <a href="{{ url_for('administrador_postulantes') }}">Postulantes</a>
+            <a href="{{ url_for('administrador_carreras') }}">Carreras</a>
+            <a href="{{ url_for('administrador_resultados') }}">Resultados</a>
+            <a href="{{ url_for('administrador_reportes') }}">Reportes</a>
+        </nav>
+    </aside>
+
+    <section class="dashboard-content">
+
+        <div class="welcome">
+            <h2>Administración de usuarios</h2>
+            <p>Gestión de postulantes y empresas registradas.</p>
+        </div>
+
+        <div class="dashboard-box">
+
+            <div class="users-filters">
+
+                <input
+                    type="text"
+                    id="buscarUsuario"
+                    placeholder="Buscar por nombre o correo..."
+                    oninput="filtrarUsuarios()"
+                >
+
+                <select id="filtroRol" onchange="filtrarUsuarios()">
+                    <option value="">Todos los roles</option>
+                    <option value="postulante">Postulante</option>
+                    <option value="empresa">Empresa</option>
+                </select>
+
+                <select id="filtroEstado" onchange="filtrarUsuarios()">
+                    <option value="">Todos los estados</option>
+                    <option value="activa">Activa</option>
+                    <option value="bloqueada">Bloqueada por 15 minutos</option>
+                    <option value="dada de baja">Dada de baja</option>
+                </select>
+
+            </div>
+
+            <div class="table-responsive">
+
+                <table id="tablaUsuarios">
+
+                    <thead>
+                        <tr>
+                            <th>Nombre</th>
+                            <th>Correo electrónico</th>
+                            <th>Rol</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for usuario in usuarios %}
+
+                        {% set bloqueada = usuario.locked_until and usuario.locked_until|float > ahora %}
+
+                        <tr>
+                            <td>{{ usuario.nombre }}</td>
+
+                            <td>{{ usuario.correo or 'Sin correo registrado' }}</td>
+
+                            <td>{{ usuario.rol }}</td>
+
+                            <td>
+                                {% if usuario.estado == 'Dada de baja' %}
+                                    <span class="estado-baja">Dada de baja</span>
+                                {% elif bloqueada %}
+                                    <span class="estado-bloqueada">Bloqueada por 15 minutos</span>
+                                {% else %}
+                                    <span class="estado-activa">Activa</span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if usuario.estado != 'Dada de baja' %}
+
+                                    <button
+                                        type="button"
+                                        onclick="abrirBaja(this)"
+                                        data-id="{{ usuario.id }}"
+                                        data-rol="{{ usuario.rol }}"
+                                        data-nombre="{{ usuario.nombre }}">
+                                        Dar de baja
+                                    </button>
+
+                                {% else %}
+                                    <span>Sin acciones disponibles</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="5">No hay usuarios registrados.</td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <p id="sinResultados" style="display:none;">
+                No se encontraron usuarios con esos criterios.
+            </p>
+
+        </div>
+
+        <div id="modalBaja" class="dashboard-box" style="display:none;">
+
+            <h3>Motivo de la suspensión de cuenta</h3>
+
+            <p id="nombreCuenta"></p>
+
+            <form method="POST" action="{{ url_for('dar_de_baja_usuario') }}">
+
+                <input type="hidden" name="account_id" id="account_id">
+                <input type="hidden" name="account_role" id="account_role">
+
+                <label for="suspension_reason">Motivo:</label>
+
+                <textarea
+                    id="suspension_reason"
+                    name="suspension_reason"
+                    rows="5"
+                    maxlength="1000"
+                    placeholder="Escribí el motivo de la baja..."
+                    required></textarea>
+
+                <button type="submit">Confirmar baja</button>
+
+                <button type="button" onclick="cerrarBaja()">
+                    Cancelar
+                </button>
+
+            </form>
+
+        </div>
+
+    </section>
+
+</div>
+
+<script>
+
+function filtrarUsuarios() {
+
+    const busqueda = document.getElementById('buscarUsuario').value.toLowerCase().trim();
+    const rol = document.getElementById('filtroRol').value.toLowerCase();
+    const estado = document.getElementById('filtroEstado').value.toLowerCase();
+
+    const filas = document.querySelectorAll('#tablaUsuarios tbody tr');
+    let visibles = 0;
+
+    filas.forEach(fila => {
+
+        if (fila.cells.length < 5) {
+            return;
+        }
+
+        const nombre = fila.cells[0].textContent.toLowerCase();
+        const correo = fila.cells[1].textContent.toLowerCase();
+        const rolFila = fila.cells[2].textContent.toLowerCase();
+        const estadoFila = fila.cells[3].textContent.toLowerCase();
+
+        const coincideBusqueda =
+            nombre.includes(busqueda) || correo.includes(busqueda);
+
+        const coincideRol = !rol || rolFila === rol;
+
+        const coincideEstado =
+            !estado || estadoFila.includes(estado);
+
+        const mostrar =
+            coincideBusqueda && coincideRol && coincideEstado;
+
+        fila.style.display = mostrar ? '' : 'none';
+
+        if (mostrar) {
+            visibles++;
+        }
+
+    });
+
+    document.getElementById('sinResultados').style.display =
+        visibles === 0 ? 'block' : 'none';
+}
+
+function abrirBaja(boton) {
+
+    document.getElementById('account_id').value =
+        boton.dataset.id;
+
+    document.getElementById('account_role').value =
+        boton.dataset.rol;
+
+    document.getElementById('nombreCuenta').textContent =
+        'Cuenta seleccionada: ' +
+        boton.dataset.nombre +
+        ' (' + boton.dataset.rol + ')';
+
+    document.getElementById('suspension_reason').value = '';
+
+    document.getElementById('modalBaja').style.display = 'block';
+
+    document.getElementById('modalBaja').scrollIntoView({
+        behavior: 'smooth',
+        block: 'center'
+    });
+}
+
+function cerrarBaja() {
+    document.getElementById('modalBaja').style.display = 'none';
+}
+
+</script>
+
+{% endblock %}

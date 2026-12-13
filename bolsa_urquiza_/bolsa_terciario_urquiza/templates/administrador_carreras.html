@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="dashboard">
+
+    <aside class="sidebar">
+        <nav>
+            <a href="{{ url_for('inicio_administrador') }}">Inicio</a>
+            <a href="{{ url_for('administrador_usuarios') }}">Usuarios</a>
+            <a href="{{ url_for('administrador_empresas') }}">Empresas</a>
+            <a href="{{ url_for('administrador_postulantes') }}">Postulantes</a>
+            <a href="{{ url_for('administrador_carreras') }}" class="active">Carreras</a>
+            <a href="{{ url_for('administrador_resultados') }}">Resultados</a>
+            <a href="{{ url_for('administrador_reportes') }}">Reportes</a>
+        </nav>
+    </aside>
+
+    <section class="dashboard-content">
+
+        <div class="welcome">
+            <h2>Carreras</h2>
+            <p>Seleccioná una carrera para consultar su plan de estudios.</p>
+        </div>
+
+        <div class="dashboard-sections">
+            {% for carrera in carreras %}
+            <div class="dashboard-box">
+                <h3>{{ carrera.name }}</h3>
+
+                <p>Plan de estudios organizado en tres años.</p>
+
+                <a href="{{ url_for('administrador_carrera_detalle', carrera_id=carrera.id) }}"
+                   class="btn">
+                    Ver materias
+                </a>
+            </div>
+            {% else %}
+            <p>No hay carreras cargadas.</p>
+            {% endfor %}
+        </div>
+
+    </section>
+</div>
+{% endblock %}

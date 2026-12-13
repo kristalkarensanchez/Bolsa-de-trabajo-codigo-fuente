@@ -1,0 +1,18 @@
+{% extends 'base.html' %}{% block content %}
+<div class="dashboard">{% set active_page='convocatorias' %}<aside class="sidebar">
+<nav>
+<a href="{{ url_for('inicio_postulante') }}" class="{{ 'active' if active_page == 'inicio' else '' }}">Inicio</a>
+<a href="{{ url_for('convocatorias') }}" class="{{ 'active' if active_page == 'convocatorias' else '' }}">Convocatorias</a>
+<a href="{{ url_for('mi_cv') }}" class="{{ 'active' if active_page == 'cv' else '' }}">Mi CV</a>
+</nav></aside>
+<section class="dashboard-content"><div class="welcome"><h2>Convocatorias disponibles</h2><p>Se muestran solo convocatorias vigentes</p></div>
+<form class="filters" method="get">
+<input type="text" name="q" value="{{ search }}" placeholder="Buscar por puesto o empresa">
+<select name="career"><option value="">Todas las carreras</option>{% for career in careers %}<option value="{{ career }}" {% if selected_career==career %}selected{% endif %}>{{ career }}</option>{% endfor %}</select>
+<button type="submit">Buscar</button><a class="btn secondary" href="{{ url_for('convocatorias') }}">Quitar filtro</a></form>
+<div class="call-grid">{% for call in calls %}
+<article class="call-card"><h3>{{ call['title'] }}</h3><p>{{ call['company_name'] }} · {{ call['display_location'] or 'Ubicación no indicada' }}</p>
+<p>Modalidad: {{ call['modality'] or 'A confirmar' }}</p><p>Carreras: {{ call['career'] or 'Consultar detalle' }}</p><p>Cierra: {{ call['expires_at'] or 'Sin fecha indicada' }}</p>
+<div class="card-actions"><a class="btn" href="{{ url_for('detalle_convocatoria', call_id=call['id']) }}">Ver detalle</a><span class="status">Vigente</span></div></article>
+{% else %}<p>No hay convocatorias vigentes que coincidan con tu búsqueda.</p>{% endfor %}</div>
+<p class="result-count">Mostrando {{ calls|length }} convocatoria(s).</p></section></div>{% endblock %}

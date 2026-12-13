@@ -1,0 +1,187 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="dashboard applicant-home">
+
+    <aside class="sidebar">
+        <nav>
+            <a href="{{ url_for('inicio_postulante') }}" class="active">Inicio</a>
+            <a href="{{ url_for('postulaciones') }}">Postulaciones</a>
+            <a href="{{ url_for('mi_cv') }}">Mi CV</a>
+        </nav>
+    </aside>
+
+    <section class="dashboard-content">
+
+        <div class="welcome">
+            <h2>Hola, {{ name }}</h2>
+            <p>Resumen de tu actividad en la Bolsa de Trabajo</p>
+        </div>
+
+        <!-- RESUMEN DE ACTIVIDAD -->
+        <div class="applicant-stats">
+
+            <div class="applicant-stat">
+                <h2>{{ active_applications }}</h2>
+                <p>Mis postulaciones vigentes</p>
+            </div>
+
+            <div class="applicant-stat">
+                <h2>{{ scheduled_interviews }}</h2>
+                <p>Entrevistas programadas</p>
+            </div>
+
+            <div class="applicant-stat">
+                <h2>{{ available_results }}</h2>
+                <p>Resultados disponibles</p>
+            </div>
+
+        </div>
+
+        <!-- PRÓXIMAS ENTREVISTAS Y ÚLTIMAS POSTULACIONES -->
+        <div class="applicant-panels">
+
+            <div class="dashboard-box">
+                <h3>Próximas entrevistas</h3>
+
+                {% for item in upcoming_interviews %}
+
+                    <div class="interview-item">
+                        <strong>{{ item['title'] }}</strong>
+                        · {{ item['company_name'] }}
+
+                        <p>
+                            {{ item['date_time'] }}
+                            · {{ item['modality'] or 'Modalidad a confirmar' }}
+                        </p>
+                    </div>
+
+                {% else %}
+
+                    <p class="empty-message">
+                        No tenés entrevistas programadas próximamente.
+                    </p>
+
+                {% endfor %}
+            </div>
+
+            <div class="dashboard-box">
+                <h3>Mis últimas postulaciones</h3>
+
+                {% for item in recent_applications %}
+
+                    <div class="recent-application">
+
+                        <div>
+                            <strong>{{ item['title'] }}</strong>
+                            <p>{{ item['company_name'] }}</p>
+                        </div>
+
+                        <span class="application-status">
+                            {{ item['status'] }}
+                        </span>
+
+                    </div>
+
+                {% else %}
+
+                    <p class="empty-message">
+                        Todavía no tenés postulaciones registradas.
+                    </p>
+
+                {% endfor %}
+            </div>
+
+        </div>
+
+    </section>
+
+</div>
+
+<style>
+.applicant-home .applicant-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin: 18px 0;
+}
+
+.applicant-home .applicant-stat {
+    border: 2px solid #555;
+    border-radius: 4px;
+    padding: 16px;
+    background: #fff;
+}
+
+.applicant-home .applicant-stat h2 {
+    font-size: 32px;
+    margin: 0 0 4px;
+}
+
+.applicant-home .applicant-stat p {
+    margin: 0;
+    color: #666;
+}
+
+.applicant-home .applicant-panels {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    align-items: start;
+}
+
+.applicant-home .dashboard-box {
+    border: 2px solid #555;
+    border-radius: 4px;
+    padding: 14px;
+    background: #fff;
+}
+
+.applicant-home .dashboard-box h3 {
+    margin: 0 0 16px;
+}
+
+.applicant-home .interview-item,
+.applicant-home .recent-application {
+    padding: 10px 0;
+    border-bottom: 1px solid #ccc;
+}
+
+.applicant-home .interview-item p,
+.applicant-home .recent-application p {
+    margin: 4px 0 0;
+    color: #666;
+    font-size: 14px;
+}
+
+.applicant-home .recent-application {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.applicant-home .application-status {
+    border: 1px solid #777;
+    border-radius: 15px;
+    padding: 3px 9px;
+    font-size: 12px;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.applicant-home .empty-message {
+    color: #777;
+    font-size: 14px;
+}
+
+@media (max-width: 800px) {
+    .applicant-home .applicant-stats,
+    .applicant-home .applicant-panels {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+{% endblock %}

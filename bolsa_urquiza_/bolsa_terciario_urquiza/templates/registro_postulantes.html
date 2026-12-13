@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="auth-container">
+  <h2>Registro de postulantes</h2>
+  <p>El alumno/egresado y el docente se registran como Postulantes.</p>
+  <form method="post" class="auth-form">
+    <label for="kind">Tipo de postulante</label>
+    <select id="kind" name="kind" required onchange="document.getElementById('career-box').style.display = this.value === 'Alumno/Egresado' ? 'block' : 'none';">
+      <option value="">Seleccioná una opción</option>
+      <option value="Alumno/Egresado">Alumno / Egresado</option>
+      <option value="Docente">Docente</option>
+    </select>
+
+    <label for="full_name">Nombre y apellido</label>
+    <input id="full_name" name="full_name" type="text" required>
+
+    <label for="email">Email institucional</label>
+    <input id="email" name="email" type="email" required
+           placeholder="DNI@terciariourquiza.edu.ar o apellido.nombre@terciariourquiza.edu.ar">
+    <small>Alumno/Egresado: DNI@terciariourquiza.edu.ar. Docente: apellido.nombre@terciariourquiza.edu.ar.</small>
+
+    <div id="career-box">
+      <label for="career">Carrera</label>
+      <select id="career" name="career">
+        <option value="">Seleccioná tu carrera</option>
+        {% for career in careers %}
+          <option value="{{ career }}">{{ career }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <label for="password">Contraseña</label>
+
+    <div class="password-container">
+        <input id="password"
+               name="password"
+               type="password" 
+               maxlength="10"
+               required
+               maxlength="10"
+               autocomplete="new-password"
+               placeholder="Máximo 10 caracteres">
+
+        <button type="button" onclick="togglePassword('password')">
+            Mostrar / ocultar
+        </button>
+    </div>
+
+    <button type="button" onclick="suggestPassword('password')">
+        Sugerir contraseña segura
+    </button>
+
+    <small>Podés utilizar letras mayúsculas, minúsculas y números.</small>
+
+    <button type="submit">Crear cuenta de postulante</button>
+    
+  </form>
+  <p>¿Ya tenés cuenta? <a href="{{ url_for('login_postulantes') }}">Iniciar sesión</a></p>
+  <p><a href="{{ url_for('index') }}">Volver al inicio</a></p>
+</div>
+<script>
+(function () {
+  const kind = document.getElementById('kind');
+  const careerBox = document.getElementById('career-box');
+  const career = document.getElementById('career');
+  function updateCareer() {
+    const show = kind.value === 'Alumno/Egresado';
+    careerBox.style.display = show ? 'block' : 'none';
+    career.required = show;
+  }
+  kind.addEventListener('change', updateCareer);
+  updateCareer();
+})();
+</script>
+{% endblock %}

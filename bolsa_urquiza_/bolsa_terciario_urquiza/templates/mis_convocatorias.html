@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="dashboard">
+
+    <aside class="sidebar">
+        <nav>
+            <a href="{{ url_for('inicio_empresa') }}">Inicio</a>
+            <a href="{{ url_for('mis_convocatorias') }}" class="active">Mis convocatorias</a>
+            <a href="{{ url_for('entrevistas_empresa') }}">Entrevistas</a>
+        </nav>
+    </aside>
+
+    <section class="dashboard-content">
+
+        <div class="welcome">
+            <h2>Mis convocatorias</h2>
+            <p>Administrá las oportunidades laborales publicadas por tu empresa.</p>
+
+            <a href="{{ url_for('nueva_convocatoria') }}" class="btn">
+                + Nueva convocatoria
+            </a>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Puesto</th>
+                        <th>Modalidad</th>
+                        <th>Fecha de publicación</th>
+                        <th>Fecha de cierre</th>
+                        <th>Postulantes</th>
+                        <th>Estado</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for call in calls %}
+                    <tr>
+                        <td>{{ call['title'] }}</td>
+                        <td>{{ call['modality'] or '—' }}</td>
+                        <td>{{ call['published_at'] or '—' }}</td>
+                        <td>{{ call['expires_at'] or '—' }}</td>
+                        <td>
+                            {{ call['applicant_count'] }}
+                            <br>
+                            <a href="{{ url_for('postulantes_convocatoria', call_id=call['id']) }}">
+                                Ver perfiles
+                            </a>
+                        <td>
+                            {{ call['status'] }}
+                            <br><br>
+
+                            <a href="{{ url_for('editar_convocatoria', call_id=call['id']) }}"
+                                class="btn-delete"
+                                style="display: inline-block; text-decoration: none; padding: 10px 18px; margin-bottom: 8px;">
+                                    Editar
+                            </a>
+
+                            <form method="POST"
+                                    action="{{ url_for('eliminar_convocatoria', call_id=call['id']) }}"
+                                    onsubmit="return confirm('¿Estás segura de que querés eliminar esta convocatoria?');">
+
+                                <button type="submit" class="btn-delete">
+                                    Eliminar
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6">
+                            Todavía no tenés convocatorias creadas.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}

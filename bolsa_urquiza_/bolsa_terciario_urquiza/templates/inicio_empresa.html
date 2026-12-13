@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="dashboard">
+
+    <aside class="sidebar">
+        <nav>
+            <a href="{{ url_for('inicio_empresa') }}" class="active">Inicio</a>
+            <a href="{{ url_for('mis_convocatorias') }}">Mis convocatorias</a>
+            <a href="{{ url_for('entrevistas_empresa') }}">Entrevistas</a>
+        </nav>
+    </aside>
+
+    <section class="dashboard-content">
+
+        <div class="welcome">
+            <h2>{{ name }}</h2>
+            <p>Resumen de tus convocatorias</p>
+        </div>
+
+        <div class="summary-cards">
+
+            <div class="summary-card">
+                <h3>{{ total_calls }}</h3>
+                <p>Convocatorias vigentes</p>
+            </div>
+
+            <div class="summary-card">
+                <h3>{{ total_applicants }}</h3>
+                <p>Postulantes en total</p>
+            </div>
+
+            <div class="summary-card">
+                <h3>{{ total_interviews }}</h3>
+                <p>Entrevistas programadas</p>
+            </div>
+
+        </div>
+
+        <div class="dashboard-box">
+
+            <h3>Convocatorias vigentes</h3>
+
+            <div class="table-wrap">
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Convocatoria</th>
+                            <th>Cierra</th>
+                            <th>Postulantes</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for call in calls %}
+                        <tr>
+
+                            <td>{{ call['title'] }}</td>
+
+                            <td>
+                                {{ call['expires_at'] or 'Sin fecha' }}
+                            </td>
+
+                            <td>{{ call['applicant_count'] }}</td>
+
+                            <td>
+                                <a href="{{ url_for('postulantes_convocatoria', call_id=call['id']) }}">
+                                    Ver postulantes
+                                </a>
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+                        <tr>
+                            <td colspan="4">
+                                Todavía no tenés convocatorias vigentes.
+                            </td>
+                        </tr>
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+            </div>
+
+            <div style="margin-top: 12px;">
+                <a class="btn" href="{{ url_for('nueva_convocatoria') }}">
+                    + Nueva convocatoria
+                </a>
+            </div>
+
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}

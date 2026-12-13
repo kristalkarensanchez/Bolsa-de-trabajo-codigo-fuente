@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verificación de seguridad</title>
+
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f2f4f7;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .contenedor {
+            background: white;
+            padding: 35px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.10);
+            max-width: 420px;
+            width: 90%;
+        }
+
+        h2 {
+            color: #263b58;
+        }
+
+        p {
+            color: #555;
+        }
+
+        .captcha {
+            display: flex;
+            justify-content: center;
+            margin: 25px 0;
+        }
+
+        button {
+            background: #245b9e;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .mensaje {
+            color: #b00020;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="contenedor">
+        <h2>Bolsa de Trabajo</h2>
+
+        <p>Para ingresar al sistema, necesitamos verificar que sos una persona.</p>
+
+        {% with mensajes = get_flashed_messages() %}
+            {% for mensaje in mensajes %}
+                <div class="mensaje">{{ mensaje }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <form method="POST">
+            <div class="captcha">
+                <div class="cf-turnstile"
+                     data-sitekey="{{ site_key }}">
+                </div>
+            </div>
+
+            <button type="submit">Continuar</button>
+        </form>
+    </div>
+</body>
+</html>

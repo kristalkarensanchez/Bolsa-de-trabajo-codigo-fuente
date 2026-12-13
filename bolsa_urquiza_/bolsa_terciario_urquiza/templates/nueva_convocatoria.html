@@ -1,0 +1,232 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="dashboard">
+
+    <aside class="sidebar">
+        <nav>
+            <a href="{{ url_for('inicio_empresa') }}">Inicio</a>
+            <a href="{{ url_for('mis_convocatorias') }}">Mis convocatorias</a>
+            <a href="{{ url_for('entrevistas_empresa') }}">Entrevistas</a>
+        </nav>
+    </aside>
+
+    <section class="dashboard-content">
+
+        <div class="welcome">
+            <h2>Publicar nueva convocatoria</h2>
+            <p>Completá los datos y publicá tu búsqueda laboral o docente.</p>
+        </div>
+
+        <form method="POST" class="auth-form call-form">
+
+            <div class="form-field">
+                <label for="call_type">Tipo de convocatoria *</label>
+                <select id="call_type" name="call_type" required>
+                    <option value="">Seleccionar</option>
+                    <option value="Laboral">Búsqueda laboral</option>
+                    <option value="Docente">Búsqueda docente</option>
+                </select>
+            </div>
+
+            <div class="form-field">
+                <label for="title">Título de la búsqueda *</label>
+                <input
+                    type="text"
+                    id="title"
+                    name="title"
+                    placeholder="Ej.: Búsqueda de Desarrollador Junior"
+                    required
+                >
+            </div>
+
+            <div class="form-field">
+                <label>Carreras relacionadas *</label>
+
+                <div class="career-options">
+                    {% for carrera in carreras %}
+                        <label class="career-option">
+                            <input
+                                type="checkbox"
+                                name="careers"
+                                value="{{ carrera }}"
+                            >
+                            <span>{{ carrera }}</span>
+                        </label>
+                    {% endfor %}
+                </div>
+
+                <small>Podés seleccionar una o más carreras.</small>
+            </div>
+
+            <div class="form-field">
+                <label for="location">Ubicación *</label>
+                <input
+                    type="text"
+                    id="location"
+                    name="location"
+                    placeholder="Ej.: Rosario, Santa Fe"
+                    required
+                >
+            </div>
+
+            <div class="form-field">
+                <label for="modality">Modalidad de trabajo *</label>
+                <select id="modality" name="modality" required>
+                    <option value="">Seleccionar modalidad</option>
+                    <option value="Presencial">Presencial</option>
+                    <option value="Remota">Remota</option>
+                    <option value="Híbrida">Híbrida</option>
+                </select>
+
+            </div>
+            
+            <div class="form-field">
+                <label for="full_notice">Aviso completo *</label>
+
+                <p class="notice-help">
+                    Redactá o pegá aquí toda la información de la búsqueda.
+                    Incluí el nombre del puesto, tareas, responsabilidades,
+                    requisitos, tipo de contrato, jornada, modalidad,
+                    descripción de la oferta y qué ofrece la empresa.
+                </p>
+
+                <textarea
+                    id="full_notice"
+                    name="full_notice"
+                    rows="18"
+                    required
+                    placeholder="NOMBRE DEL PUESTO:
+
+TAREAS Y RESPONSABILIDADES:
+
+REQUISITOS:
+- Estudios o conocimientos requeridos.
+- Indicar si se busca estudiante o graduado.
+
+TIPO DE CONTRATO:
+
+TIPO DE JORNADA:
+
+MODALIDAD:
+
+DESCRIPCIÓN DE LA OFERTA:
+
+¿QUÉ OFRECE LA EMPRESA?
+Por ejemplo: ofrecemos un espacio de trabajo donde puedas adquirir experiencia, desarrollar tus habilidades y crecer profesionalmente."
+                ></textarea>
+            </div>
+
+            <div class="form-field">
+                <label for="start_date">Fecha de inicio</label>
+                <input type="date" id="start_date" name="start_date">
+            </div>
+
+            <div class="form-field">
+                <label for="expires_at">Fecha de cierre</label>
+                <input type="date" id="expires_at" name="expires_at">
+            </div>
+
+            <div class="form-actions">
+                <button type="submit">Publicar aviso</button>
+                <a href="{{ url_for('mis_convocatorias') }}">Cancelar</a>
+            </div>
+
+        </form>
+
+    </section>
+</div>
+
+<style>
+.call-form {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+    width: 100%;
+    max-width: 800px;
+}
+
+.call-form .form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    width: 100%;
+}
+
+.call-form .form-field > label {
+    font-weight: 600;
+}
+
+.call-form input:not([type="checkbox"]),
+.call-form select,
+.call-form textarea {
+    display: block;
+    width: 100%;
+    min-height: 44px;
+    padding: 11px 12px;
+    box-sizing: border-box;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    font-size: 15px;
+}
+
+.call-form textarea {
+    min-height: 320px;
+    resize: vertical;
+    line-height: 1.6;
+}
+
+.call-form .notice-help {
+    color: #666;
+    font-size: 14px;
+    line-height: 1.5;
+    margin: 0;
+}
+
+.call-form .career-options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 8px 0;
+}
+
+.call-form .career-option {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-weight: normal;
+}
+
+.call-form .career-option input {
+    width: 17px;
+    height: 17px;
+}
+
+.call-form .form-actions {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin-top: 8px;
+}
+
+.call-form .form-actions button {
+    min-height: 46px;
+    padding: 10px 24px;
+    border: none;
+    border-radius: 5px;
+    background: #303030;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+@media (max-width: 600px) {
+    .call-form .form-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+}
+</style>
+
+{% endblock %}

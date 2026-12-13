@@ -1,0 +1,157 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="dashboard">
+
+    <aside class="sidebar">
+        <nav>
+            <a href="{{ url_for('inicio_administrador') }}">Inicio</a>
+            <a href="{{ url_for('administrador_usuarios') }}">Usuarios</a>
+            <a href="{{ url_for('administrador_empresas') }}">Empresas</a>
+            <a href="{{ url_for('administrador_postulantes') }}" class="active">Postulantes</a>
+            <a href="{{ url_for('administrador_carreras') }}">Carreras</a>
+            <a href="{{ url_for('administrador_resultados') }}">Resultados</a>
+            <a href="{{ url_for('administrador_reportes') }}">Reportes</a>
+        </nav>
+    </aside>
+
+    <section class="dashboard-content">
+
+        <div class="welcome">
+            <h2>Padrón de postulantes</h2>
+            <p>Listado de alumnos, egresados y docentes registrados en el sistema.</p>
+        </div>
+
+        <div class="dashboard-box">
+
+            <div class="filters">
+
+                <input
+                    type="text"
+                    id="buscarPostulante"
+                    placeholder="Buscar por nombre, apellido o carrera..."
+                    oninput="filtrarPostulantes()"
+                >
+
+            </div>
+
+            <div class="table-wrap">
+
+                <table id="tablaPostulantes">
+
+                    <thead>
+                        <tr>
+                            <th>Nombre y apellido</th>
+                            <th>Correo electrónico</th>
+                            <th>Tipo</th>
+                            <th>Carrera</th>
+                            <th>CV presentado</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for postulante in postulantes %}
+
+                        <tr>
+
+                            <td>{{ postulante.full_name }}</td>
+
+                            <td>{{ postulante.email }}</td>
+
+                            <td>{{ postulante.kind }}</td>
+
+                            <td>
+                                {{ postulante.career or 'No corresponde' }}
+                            </td>
+
+                            <td>
+                                {% if postulante.cv_cargado == 'Sí' %}
+                                    <a
+                                        href="{{ url_for('administrador_ver_cv', user_id=postulante.id) }}"
+                                        target="_blank"
+                                        class="btn">
+                                        Ver CV
+                                    </a>
+                                {% else %}
+                                    <span class="empty-message">Sin CV</span>
+                                {% endif %}
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="5">
+                                No hay postulantes registrados.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <p
+                id="sinPostulantes"
+                class="empty-message"
+                style="display:none;"
+            >
+                No se encontraron postulantes con esos datos.
+            </p>
+
+        </div>
+
+    </section>
+
+</div>
+
+<script>
+
+function filtrarPostulantes() {
+
+    const busqueda = document
+        .getElementById('buscarPostulante')
+        .value.toLowerCase()
+        .trim();
+
+    const filas = document.querySelectorAll(
+        '#tablaPostulantes tbody tr'
+    );
+
+    let visibles = 0;
+
+    filas.forEach(fila => {
+
+        if (fila.cells.length < 5) {
+            return;
+        }
+
+        const nombre = fila.cells[0].textContent.toLowerCase();
+        const correo = fila.cells[1].textContent.toLowerCase();
+        const carrera = fila.cells[3].textContent.toLowerCase();
+
+        const mostrar =
+            nombre.includes(busqueda) ||
+            correo.includes(busqueda) ||
+            carrera.includes(busqueda);
+
+        fila.style.display = mostrar ? '' : 'none';
+
+        if (mostrar) {
+            visibles++;
+        }
+
+    });
+
+    document.getElementById('sinPostulantes').style.display =
+        visibles === 0 ? 'block' : 'none';
+}
+
+</script>
+
+{% endblock %}

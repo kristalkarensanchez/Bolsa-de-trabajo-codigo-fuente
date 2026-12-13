@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="dashboard">
+
+    <aside class="sidebar">
+        <nav>
+            <a href="{{ url_for('inicio_administrador') }}">Inicio</a>
+            <a href="{{ url_for('administrador_usuarios') }}">Usuarios</a>
+            <a href="{{ url_for('administrador_empresas') }}">Empresas</a>
+            <a href="{{ url_for('administrador_postulantes') }}">Postulantes</a>
+            <a href="{{ url_for('administrador_carreras') }}">Carreras</a>
+            <a href="{{ url_for('administrador_resultados') }}">Resultados</a>
+            <a href="{{ url_for('administrador_reportes') }}" class="active">Reportes</a>
+        </nav>
+    </aside>
+
+    <section class="dashboard-content">
+
+        <div class="welcome">
+            <h2>Postulantes registrados</h2>
+            <p>Detalle de alumnos, egresados y docentes registrados.</p>
+            <p>Período: {{ desde }} al {{ hasta }}</p>
+
+            <a href="{{ url_for('administrador_reportes',
+                                desde=desde, hasta=hasta) }}"
+               class="btn">
+                Volver a Reportes
+            </a>
+        </div>
+
+        <div class="summary-cards">
+
+            <div class="summary-card">
+                <h3>{{ alumnos }}</h3>
+                <p>Alumnos / Egresados</p>
+            </div>
+
+            <div class="summary-card">
+                <h3>{{ docentes }}</h3>
+                <p>Docentes</p>
+            </div>
+
+            <div class="summary-card">
+                <h3>{{ total }}</h3>
+                <p>Total de postulantes</p>
+            </div>
+
+        </div>
+
+        <div class="dashboard-box">
+            <h3>Resumen de postulantes</h3>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Tipo de postulante</th>
+                            <th>Cantidad registrada</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <tr>
+                            <td>Alumnos / Egresados</td>
+                            <td>{{ alumnos }}</td>
+                        </tr>
+
+                        <tr>
+                            <td>Docentes</td>
+                            <td>{{ docentes }}</td>
+                        </tr>
+
+                        <tr>
+                            <th>Total</th>
+                            <th>{{ total }}</th>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </section>
+</div>
+
+{% endblock %}
